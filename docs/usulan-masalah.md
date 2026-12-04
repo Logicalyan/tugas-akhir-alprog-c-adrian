@@ -18,3 +18,7 @@ informasi yang dihasilkan pencatatan tugas dan delegasi, penilaian, serta analis
 ### Batasan
 Deskripsi: Hal yang tidak ditangani agar proyek tetap realistis.
 Jawaban: sistem dibuat tidak terlalu luas (hanya lingkup para pelajar), pengembangan secara sederhana karena melihat adanya batasan waktu dan keterbatasan dari bahasa pemrograman C.
+
+## Rencana Pembuatan Fitur
+### Rencana data
+1. Pembuatan data induk: Data Pelajar, Data Tugas
