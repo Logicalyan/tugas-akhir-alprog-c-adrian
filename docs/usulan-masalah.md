@@ -22,3 +22,9 @@ Jawaban: sistem dibuat tidak terlalu luas (hanya lingkup para pelajar), pengemba
 ## Rencana Pembuatan Fitur
 ### Rencana data
 1. Pembuatan data induk: Data Pelajar, Data Tugas
+
+### Rencana Autentikasi
+1. Autentikasi Pengguna: login
+
+### Rencana Relasi dan Transaksi
+1. Pemrosesan data: Pengumpulan tugas tiap anggota
