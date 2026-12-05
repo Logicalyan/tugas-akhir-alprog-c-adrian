@@ -33,7 +33,14 @@ BEGIN
 
     OUTPUT "Masukkan Deadline Tugas (wajib diisi!): "
     INPUT DeadlineTugas
-    WHILE DeadlineTugas == "" OR NULL OR DeadlineTugas DO 
-        OUTPUT "Deadline Tugas Wajib diisi. Masukkan Deskripsi Tugas: "
+    WHILE DeadlineTugas == "" OR NULL OR DeadlineTugas <= NOW() DO
+        IF DeadlineTugas == "" THEN
+            OUTPUT "Error: waktu deadline tugas wajib diisi!"
+        ELSE IF DeadlineTugas <= NOW() THEN
+            OUTPUT "Error: Waktu deadline tidak boleh sebelum waktu saat ini!"
+        ENDIF
+
+        OUTPUT "Deadline Tugas Wajib diisi. Masukkan Deadline Tugas: "
         INPUT DeadlineTugas
     ENDWHILE
+END
