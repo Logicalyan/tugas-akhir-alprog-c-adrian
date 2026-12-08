@@ -1,0 +1,4 @@
+1|2604755|Adrian|adrian1234|MEMBER
+2|1000001|Administrator|admin123|ADMIN
+3|2604554|Banu Riyadi|banu12345|MEMBER
+4|2601234|Denis|akang123|MEMBER

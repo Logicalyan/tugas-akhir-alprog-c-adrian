@@ -1,0 +1,1169 @@
+
+#include <stdio.h>
+#include <string.h>
+#include <time.h>
+
+#define MAX_USER 100
+#define MAX_TUGAS 200
+
+// ==========================================
+// 1. STRUCT USER
+// ==========================================
+
+struct User {
+    char noIdentitas[20];
+    char namaLengkap[100];
+    char password[50];
+    char role[20];
+};
+
+// ==========================================
+// 2. STRUCT TUGAS
+// ==========================================
+
+struct Tugas {
+    char kodeTugas[20];
+    char namaTugas[100];
+    char deskripsi[255];
+
+    char noIdentitasMember[20];
+
+    time_t tanggalDibuat;
+    time_t tenggatTugas;
+
+    char formatTugas[50];
+};
+
+// ==========================================
+// 3. STRUCT PENGUMPULAN
+// ==========================================
+
+struct Pengumpulan {
+    char kodeTugas[20];
+    char noIdentitasMember[20];
+    char hasilPengumpulan[255];
+
+    time_t waktuPengumpulan;
+
+    int status;
+    int poin;
+};
+
+// ==========================================
+// 4. ARRAY PENYIMPANAN DATA
+// ==========================================
+
+struct User users[MAX_USER];
+struct Tugas tugas[MAX_TUGAS];
+struct Pengumpulan pengumpulan[MAX_TUGAS];
+
+// ==========================================
+// 5. VARIABEL JUMLAH DATA
+// ==========================================
+
+int jumlahUser = 0;
+int jumlahTugas = 0;
+int jumlahPengumpulan = 0;
+
+// ==========================================
+// 6. FUNCTION INISIALISASI ADMIN
+// ==========================================
+
+void inisialisasiAdmin() {
+
+    strcpy(users[0].noIdentitas, "ADMIN001");
+    strcpy(users[0].namaLengkap, "Administrator");
+    strcpy(users[0].password, "admin123");
+    strcpy(users[0].role, "admin");
+
+    jumlahUser++;
+
+}
+
+// ==========================================
+// 7. FUNCTION MENAMPILKAN USER
+// ==========================================
+
+int cariUser(char noIdentitas[]) {
+
+    for (int i = 0; i < jumlahUser; i++) {
+        if (strcmp(users[i].noIdentitas, noIdentitas) == 0) {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+int cekIdentitas(char noIdentitas[]) {
+    if (cariUser(noIdentitas) != -1) {
+        return 1;
+    }
+
+    return 0;
+}
+
+void tampilkanUser() {
+
+    printf("\n====================================\n");
+    printf("          DAFTAR PENGGUNA\n");
+    printf("====================================\n");
+
+    for (int i = 0; i < jumlahUser; i++) {
+        printf("\nNomor Identitas : %s", users[i].noIdentitas);
+        printf("\nNama Lengkap    : %s", users[i].namaLengkap);
+        printf("\nRole            : %s\n", users[i].role);
+    }
+
+}
+
+void tambahMember() {
+
+    if (jumlahUser >= MAX_USER) {
+        printf("\nKapasitas pengguna sudah penuh!\n");
+        return;
+    }
+
+    char noIdentitas[20];
+
+    printf("\n===== REGISTRASI MEMBER =====\n");
+
+    printf("No Identitas : ");
+    scanf("%19s", noIdentitas);
+
+    if (cekIdentitas(noIdentitas) == 1) {
+        printf("\nIdentitas sudah terdaftar!\n");
+        return;
+    }
+
+    strcpy(users[jumlahUser].noIdentitas, noIdentitas);
+
+    printf("Nama Lengkap : ");
+    scanf(" %99[^\n]", users[jumlahUser].namaLengkap);
+
+    printf("Password     : ");
+    scanf("%49s", users[jumlahUser].password);
+
+    strcpy(users[jumlahUser].role, "member");
+
+    jumlahUser++;
+
+    printf("\nMember berhasil didaftarkan!\n");
+
+}
+
+int cariMember(char noIdentitas[]) {
+    int index = cariUser(noIdentitas);
+
+    if (index == -1) {
+        return -1;
+    }
+
+    if (strcmp(users[index].role, "member") != 0) {
+        return -1;
+    }
+
+    return index;
+}
+
+void tambahTugas() {
+
+    if (jumlahTugas >= MAX_TUGAS) {
+        printf("\nKapasitas tugas penuh!\n");
+        return;
+    }
+
+    char noIdentitas[20];
+
+    int indexMember;
+
+    printf("\n===== TAMBAH TUGAS =====\n");
+
+    printf("No Identitas Member : ");
+    scanf("%19s", noIdentitas);
+
+    indexMember = cariMember(noIdentitas);
+
+    if (indexMember == -1) {
+        printf("\nMember tidak ditemukan!\n");
+        return;
+    }
+
+    sprintf(
+        tugas[jumlahTugas].kodeTugas,
+        "TGS%03d",
+        jumlahTugas + 1
+    );
+
+    strcpy(
+        tugas[jumlahTugas].noIdentitasMember,
+        noIdentitas
+    );
+
+    printf("Nama Tugas : ");
+    scanf(" %99[^\n]", tugas[jumlahTugas].namaTugas);
+
+    printf("Deskripsi  : ");
+    scanf(" %254[^\n]", tugas[jumlahTugas].deskripsi);
+
+    printf("Format     : ");
+    scanf("%49s", tugas[jumlahTugas].formatTugas);
+
+    // Mengambil waktu pembuatan otomatis
+    time(&tugas[jumlahTugas].tanggalDibuat);
+
+    // Input deadline
+    struct tm deadline = {0};
+
+    printf("\nMasukkan Deadline\n");
+    printf("Format: DD MM YYYY HH MM\n");
+
+    printf("Deadline: ");
+
+    scanf(
+        "%d %d %d %d %d",
+        &deadline.tm_mday,
+        &deadline.tm_mon,
+        &deadline.tm_year,
+        &deadline.tm_hour,
+        &deadline.tm_min
+    );
+
+    deadline.tm_mon -= 1;
+    deadline.tm_year -= 1900;
+    deadline.tm_isdst = -1;
+
+    tugas[jumlahTugas].tenggatTugas = mktime(&deadline);
+
+    // Membuat record pengumpulan
+    strcpy(
+        pengumpulan[jumlahPengumpulan].kodeTugas,
+        tugas[jumlahTugas].kodeTugas
+    );
+
+    strcpy(
+        pengumpulan[jumlahPengumpulan].noIdentitasMember,
+        noIdentitas
+    );
+
+    strcpy(pengumpulan[jumlahPengumpulan].hasilPengumpulan, "");
+
+    pengumpulan[jumlahPengumpulan].status = 0;
+    pengumpulan[jumlahPengumpulan].poin = 0;
+
+    jumlahTugas++;
+    jumlahPengumpulan++;
+
+    printf("\nTugas berhasil dibuat!\n");
+
+    printf("Kode Tugas : %s\n",
+        tugas[jumlahTugas - 1].kodeTugas
+    );
+
+    printf("Member     : %s\n", noIdentitas);
+
+}
+
+void tampilkanSemuaTugas() {
+
+    printf("\n===== DAFTAR SELURUH TUGAS =====\n");
+
+    if (jumlahTugas == 0) {
+        printf("Belum ada tugas yang dibuat.\n");
+        return;
+    }
+
+    for (int i = 0; i < jumlahTugas; i++) {
+
+        printf("\n----------------------------\n");
+
+        printf("Kode Tugas : %s\n", tugas[i].kodeTugas);
+        printf("Nama Tugas : %s\n", tugas[i].namaTugas);
+        printf("Deskripsi  : %s\n", tugas[i].deskripsi);
+
+        printf("Member     : %s\n",
+            tugas[i].noIdentitasMember);
+
+        printf("Dibuat     : %s",
+            ctime(&tugas[i].tanggalDibuat));
+
+        printf("Deadline   : %s",
+            ctime(&tugas[i].tenggatTugas));
+
+        printf("Format     : %s\n", tugas[i].formatTugas);
+
+        if (pengumpulan[i].status == 1) {
+            printf("Status     : Sudah Dikumpulkan\n");
+            printf("Poin       : %d\n", pengumpulan[i].poin);
+        } else {
+            printf("Status     : Belum Dikumpulkan\n");
+            printf("Poin       : 0\n");
+        }
+    }
+}
+
+int cariTugas(char kodeTugas[]) {
+    for (int i = 0; i < jumlahTugas; i++) {
+
+        if (strcmp(tugas[i].kodeTugas, kodeTugas) == 0) {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+int cariIndexTugasMember(char kodeTugas[], int indexUser) {
+    int index = cariTugas(kodeTugas);
+
+    if (index == -1) {
+        return -1;
+    }
+
+    if (strcmp(
+        tugas[index].noIdentitasMember,
+        users[indexUser].noIdentitas
+    ) != 0) {
+        return -1;
+    }
+
+    return index;
+}
+
+void cariTugasAdmin() {
+    int pilihan;
+    int ditemukan = 0;
+
+    char kataKunci[100];
+
+    printf("\n===== PENCARIAN TUGAS =====\n");
+    printf("1. Cari berdasarkan kode tugas\n");
+    printf("2. Cari berdasarkan identitas member\n");
+
+    printf("Pilih pencarian: ");
+    scanf("%d", &pilihan);
+
+    if (pilihan == 1) {
+
+        printf("Masukkan kode tugas: ");
+        scanf("%99s", kataKunci);
+
+    } else if (pilihan == 2) {
+
+        printf("Masukkan identitas member: ");
+        scanf("%99s", kataKunci);
+
+    } else {
+        printf("Pilihan tidak valid.\n");
+        return;
+    }
+
+    for (int i = 0; i < jumlahTugas; i++) {
+
+        int cocok = 0;
+
+        if (pilihan == 1) {
+
+            if (strcmp(tugas[i].kodeTugas, kataKunci) == 0) {
+                cocok = 1;
+            }
+
+        } else if (pilihan == 2) {
+
+            if (strcmp(tugas[i].noIdentitasMember, kataKunci) == 0) {
+                cocok = 1;
+            }
+        }
+
+        if (cocok == 1) {
+
+            ditemukan = 1;
+
+            printf("\n===== TUGAS DITEMUKAN =====\n");
+
+            printf("Kode Tugas : %s\n", tugas[i].kodeTugas);
+            printf("Nama Tugas : %s\n", tugas[i].namaTugas);
+            printf("Deskripsi  : %s\n", tugas[i].deskripsi);
+            printf("Member     : %s\n", tugas[i].noIdentitasMember);
+
+            printf("Dibuat     : %s",
+                ctime(&tugas[i].tanggalDibuat));
+
+            printf("Deadline   : %s",
+                ctime(&tugas[i].tenggatTugas));
+
+            printf("Format     : %s\n", tugas[i].formatTugas);
+
+            printf("Status     : %s\n",
+                pengumpulan[i].status == 1
+                ? "Sudah Dikumpulkan"
+                : "Belum Dikumpulkan");
+
+            printf("Poin       : %d\n",
+                pengumpulan[i].poin);
+        }
+    }
+
+    if (ditemukan == 0) {
+        printf("\nTugas tidak ditemukan.\n");
+    }
+}
+
+void urutkanTugas(int ascending) {
+
+    struct Tugas tempTugas;
+    struct Pengumpulan tempPengumpulan;
+
+    for (int i = 0; i < jumlahTugas - 1; i++) {
+
+        for (int j = 0; j < jumlahTugas - i - 1; j++) {
+
+            int perluTukar = 0;
+
+            if (ascending == 1) {
+
+                // Tugas terlama ke terbaru
+                if (tugas[j].tanggalDibuat >
+                    tugas[j + 1].tanggalDibuat) {
+
+                    perluTukar = 1;
+                }
+
+            } else {
+
+                // Tugas terbaru ke terlama
+                if (tugas[j].tanggalDibuat <
+                    tugas[j + 1].tanggalDibuat) {
+
+                    perluTukar = 1;
+                }
+            }
+
+            if (perluTukar == 1) {
+
+                // Tukar data tugas
+                tempTugas = tugas[j];
+                tugas[j] = tugas[j + 1];
+                tugas[j + 1] = tempTugas;
+
+                // Tukar data pengumpulan
+                tempPengumpulan = pengumpulan[j];
+                pengumpulan[j] = pengumpulan[j + 1];
+                pengumpulan[j + 1] = tempPengumpulan;
+            }
+        }
+    }
+
+    printf("\nTugas berhasil diurutkan!\n");
+
+    tampilkanSemuaTugas();
+}
+
+void menuUrutkanTugas() {
+    int pilihan;
+
+    printf("\n===== URUTKAN TUGAS =====\n");
+    printf("1. Tugas terlama ke terbaru\n");
+    printf("2. Tugas terbaru ke terlama\n");
+
+    printf("Pilih pengurutan: ");
+    scanf("%d", &pilihan);
+
+    if (pilihan == 1) {
+        urutkanTugas(1);
+    } else if (pilihan == 2) {
+        urutkanTugas(0);
+    } else {
+        printf("Pilihan tidak valid.\n");
+    }
+}
+
+int hitungJumlahMember() {
+    int total = 0;
+
+    for (int i = 0; i < jumlahUser; i++) {
+        if (strcmp(users[i].role, "member") == 0) {
+            total++;
+        }
+    }
+
+    return total;
+}
+
+int hitungTugasMember(char noIdentitas[]) {
+    int total = 0;
+
+    for (int i = 0; i < jumlahTugas; i++) {
+
+        if (strcmp(
+            tugas[i].noIdentitasMember,
+            noIdentitas
+        ) == 0) {
+            total++;
+        }
+    }
+
+    return total;
+}
+
+int hitungPengumpulanMember(char noIdentitas[]) {
+    int total = 0;
+
+    for (int i = 0; i < jumlahPengumpulan; i++) {
+
+        if (
+            strcmp(
+                pengumpulan[i].noIdentitasMember,
+                noIdentitas
+            ) == 0 &&
+            pengumpulan[i].status == 1
+        ) {
+            total++;
+        }
+    }
+
+    return total;
+}
+
+int hitungPoinMember(char noIdentitas[]) {
+    int total = 0;
+
+    for (int i = 0; i < jumlahPengumpulan; i++) {
+
+        if (
+            strcmp(
+                pengumpulan[i].noIdentitasMember,
+                noIdentitas
+            ) == 0 &&
+            pengumpulan[i].status == 1
+        ) {
+            total += pengumpulan[i].poin;
+        }
+    }
+
+    return total;
+}
+
+int cariMemberTugasTerbanyak() {
+    int indexTerbanyak = -1;
+    int maxTugas = 0;
+
+    for (int i = 0; i < jumlahUser; i++) {
+        if (strcmp(users[i].role, "member") == 0) {
+            int total = hitungTugasMember(
+                users[i].noIdentitas
+            );
+
+            if (total > maxTugas) {
+                maxTugas = total;
+                indexTerbanyak = i;
+            }
+        }
+    }
+
+    return indexTerbanyak;
+}
+
+int cariMemberPengumpulanTerbanyak() {
+    int indexTerbanyak = -1;
+    int maxPengumpulan = 0;
+
+    for (int i = 0; i < jumlahUser; i++) {
+
+        if (strcmp(users[i].role, "member") == 0) {
+
+            int total = hitungPengumpulanMember(
+                users[i].noIdentitas
+            );
+
+            if (total > maxPengumpulan) {
+                maxPengumpulan = total;
+                indexTerbanyak = i;
+            }
+        }
+    }
+
+    return indexTerbanyak;
+}
+
+int cariMemberPoinTertinggi() {
+    int indexTertinggi = -1;
+    int maxPoin = 0;
+
+    for (int i = 0; i < jumlahUser; i++) {
+
+        if (strcmp(users[i].role, "member") == 0) {
+
+            int total = hitungPoinMember(
+                users[i].noIdentitas
+            );
+
+            if (indexTertinggi == -1 || total > maxPoin) {
+                maxPoin = total;
+                indexTertinggi = i;
+            }
+        }
+    }
+
+    return indexTertinggi;
+}
+
+double hitungDurasiTugas(int indexTugas) {
+
+    return difftime(
+        pengumpulan[indexTugas].waktuPengumpulan,
+        tugas[indexTugas].tanggalDibuat
+    );
+}
+
+int cariTugasTercepat() {
+    int indexTercepat = -1;
+    double minDurasi = 0;
+
+    for (int i = 0; i < jumlahTugas; i++) {
+        if (pengumpulan[i].status == 1) {
+            double durasi = hitungDurasiTugas(i);
+            if (indexTercepat == -1 || durasi < minDurasi) {
+                minDurasi = durasi;
+                indexTercepat = i;
+            }
+        }
+    }
+
+    return indexTercepat;
+}
+
+int cariTugasTerlama() {
+    int indexTerlama = -1;
+    double maxDurasi = 0;
+
+    for (int i = 0; i < jumlahTugas; i++) {
+        if (pengumpulan[i].status == 1) {
+            double durasi = hitungDurasiTugas(i);
+            if (indexTerlama == -1 || durasi > maxDurasi) {
+                maxDurasi = durasi;
+                indexTerlama = i;
+            }
+        }
+    }
+
+    return indexTerlama;
+}
+
+void tampilkanDurasi(double durasi) {
+    long totalDetik = (long) durasi;
+
+    long hari = totalDetik / 86400;
+    long jam = (totalDetik % 86400) / 3600;
+    long menit = (totalDetik % 3600) / 60;
+    long detik = totalDetik % 60;
+
+    printf("%ld hari %ld jam %ld menit %ld detik\n",
+        hari, jam, menit, detik);
+}
+
+void miniDashboard() {
+
+    int totalMember = hitungJumlahMember();
+    int totalDikumpulkan = 0;
+
+    for (int i = 0; i < jumlahPengumpulan; i++) {
+        if (pengumpulan[i].status == 1) {
+            totalDikumpulkan++;
+        }
+    }
+
+    int indexTugasTerbanyak = cariMemberTugasTerbanyak();
+    int indexPengumpulanTerbanyak = cariMemberPengumpulanTerbanyak();
+    int indexPoinTertinggi = cariMemberPoinTertinggi();
+
+    int indexTercepat = cariTugasTercepat();
+    int indexTerlama = cariTugasTerlama();
+
+    printf("\n========================================\n");
+    printf("          MINI DASHBOARD ADMIN          \n");
+    printf("========================================\n");
+
+    printf("Total member           : %d\n", totalMember);
+    printf("Total tugas            : %d\n", jumlahTugas);
+    printf("Sudah dikumpulkan      : %d\n", totalDikumpulkan);
+    printf("Belum dikumpulkan      : %d\n",
+        jumlahTugas - totalDikumpulkan);
+
+    printf("\n===== MEMBER DENGAN TUGAS TERBANYAK =====\n");
+
+    if (indexTugasTerbanyak != -1) {
+
+        printf("Nama   : %s\n",
+            users[indexTugasTerbanyak].namaLengkap);
+
+        printf("Jumlah : %d tugas\n",
+            hitungTugasMember(
+                users[indexTugasTerbanyak].noIdentitas
+            ));
+
+    } else {
+        printf("Belum ada data.\n");
+    }
+
+    printf("\n===== PENGUMPULAN TERBANYAK =====\n");
+
+    if (indexPengumpulanTerbanyak != -1) {
+
+        printf("Nama   : %s\n",
+            users[indexPengumpulanTerbanyak].namaLengkap);
+
+        printf("Jumlah : %d tugas\n",
+            hitungPengumpulanMember(
+                users[indexPengumpulanTerbanyak].noIdentitas
+            ));
+
+    } else {
+        printf("Belum ada data.\n");
+    }
+
+    printf("\n===== MEMBER DENGAN POIN TERTINGGI =====\n");
+
+    if (indexPoinTertinggi != -1) {
+        printf("Nama : %s\n",
+            users[indexPoinTertinggi].namaLengkap);
+
+        printf("Poin : %d\n",
+            hitungPoinMember(
+                users[indexPoinTertinggi].noIdentitas
+            ));
+    } else {
+        printf("Belum ada data.\n");
+    }
+
+    printf("\n===== PENGUMPUL TERCEPAT =====\n");
+
+    if (indexTercepat != -1) {
+        int indexMember = cariUser(
+            tugas[indexTercepat].noIdentitasMember
+        );
+
+        if (indexMember != -1) {
+            printf("Nama   : %s\n",
+                users[indexMember].namaLengkap);
+        }
+
+        printf("Tugas  : %s\n",
+            tugas[indexTercepat].namaTugas);
+
+        printf("Durasi : ");
+        tampilkanDurasi(
+            hitungDurasiTugas(indexTercepat)
+        );
+
+    } else {
+        printf("Belum ada data.\n");
+    }
+
+    printf("\n===== DURASI PENYELESAIAN TERLAMA =====\n");
+
+    if (indexTerlama != -1) {
+
+        int indexMember = cariUser(
+            tugas[indexTerlama].noIdentitasMember
+        );
+
+        if (indexMember != -1) {
+            printf("Nama   : %s\n",
+                users[indexMember].namaLengkap);
+        }
+
+        printf("Tugas  : %s\n",
+            tugas[indexTerlama].namaTugas);
+
+        printf("Durasi : ");
+        tampilkanDurasi(
+            hitungDurasiTugas(indexTerlama)
+        );
+
+    } else {
+        printf("Belum ada data.\n");
+    }
+
+    printf("\n========================================\n");
+}
+
+void menuAdmin() {
+    int pilihan;
+
+    do {
+        printf("\n===== MENU ADMIN =====\n");
+        printf("1. Registrasi Member\n");
+        printf("2. Tambah Tugas\n");
+        printf("3. Mini Dashboard\n");
+        printf("4. Lihat Semua Pengguna\n");
+        printf("5. Lihat Semua Tugas\n");
+        printf("6. Cari Tugas\n");
+        printf("7. Urutkan Tugas\n");
+        printf("8. Logout\n");
+
+        printf("Pilih menu: ");
+        scanf("%d", &pilihan);
+
+        switch (pilihan) {
+            case 1:
+                tambahMember();
+                break;
+
+            case 2:
+                tambahTugas();
+                break;
+
+            case 3:
+                miniDashboard();
+                break;
+
+            case 4:
+                tampilkanUser();
+                break;
+
+            case 5:
+                tampilkanSemuaTugas();
+                break;
+
+            case 6:
+                cariTugasAdmin();
+                break;
+
+            case 7:
+                menuUrutkanTugas();
+                break;
+
+            case 8:
+                printf("Berhasil logout.\n");
+                break;
+
+            default:
+                printf("Pilihan tidak valid!\n");
+        }
+
+    } while (pilihan != 8);
+}
+
+void lihatTugasMember(int indexUser) {
+    int ditemukan = 0;
+
+    printf("\n===== DAFTAR TUGAS SAYA =====\n");
+
+    for (int i = 0; i < jumlahTugas; i++) {
+        if (strcmp(
+            tugas[i].noIdentitasMember,
+            users[indexUser].noIdentitas
+        ) == 0) {
+            printf("\nKode Tugas  : %s\n", tugas[i].kodeTugas);
+            printf("Nama Tugas  : %s\n", tugas[i].namaTugas);
+            printf("Deskripsi   : %s\n", tugas[i].deskripsi);
+            printf("Dibuat      : %s", ctime(&tugas[i].tanggalDibuat));
+            printf("Deadline    : %s", ctime(&tugas[i].tenggatTugas));
+            printf("Format      : %s\n", tugas[i].formatTugas);
+
+            if (pengumpulan[i].status == 0) {
+                printf("Status      : Belum Dikumpulkan\n");
+            } else {
+                printf("Status      : Sudah Dikumpulkan\n");
+            }
+
+            ditemukan = 1;
+        }
+    }
+
+    if (ditemukan == 0) {
+        printf("Belum ada tugas yang diberikan kepada Anda.\n");
+    }
+}
+
+void cariTugasMember(int indexUser) {
+    char kodeCari[20];
+    int ditemukan = 0;
+
+    printf("\n===== CARI TUGAS =====\n");
+    printf("Masukkan kode tugas: ");
+    scanf("%19s", kodeCari);
+
+    for (int i = 0; i < jumlahTugas; i++) {
+        if (
+            strcmp(tugas[i].kodeTugas, kodeCari) == 0 &&
+            strcmp(
+                tugas[i].noIdentitasMember,
+                users[indexUser].noIdentitas
+            ) == 0
+        ) {
+            printf("\n===== TUGAS DITEMUKAN =====\n");
+            printf("Kode Tugas : %s\n", tugas[i].kodeTugas);
+            printf("Nama Tugas : %s\n", tugas[i].namaTugas);
+            printf("Deskripsi  : %s\n", tugas[i].deskripsi);
+            printf("Dibuat     : %s", ctime(&tugas[i].tanggalDibuat));
+            printf("Deadline   : %s", ctime(&tugas[i].tenggatTugas));
+            printf("Format     : %s\n", tugas[i].formatTugas);
+            
+            ditemukan = 1;
+            break;
+        }
+    }
+
+    if (ditemukan == 0) {
+        printf("Tugas tidak ditemukan atau bukan milik Anda.\n");
+    }
+}
+
+int hitungPoin(time_t waktuPengumpulan, time_t deadline) {
+    double selisihDetik;
+    int selisihMenit;
+
+    selisihDetik = difftime(deadline, waktuPengumpulan);
+
+    selisihMenit = (int)(selisihDetik / 60);
+
+    // Jika dikumpulkan terlambat
+    if (selisihDetik < 0) {
+        int menitTerlambat = (int)((-selisihDetik + 59) / 60);
+        int jamTerlambat = (menitTerlambat + 59) / 60;
+
+        return -10 * jamTerlambat;
+    }
+
+    // Jika dikumpulkan tepat waktu atau lebih awal
+    if (selisihMenit > 1440) {
+        return 100;
+    } else if (selisihMenit >= 720) {
+        return 95;
+    } else if (selisihMenit >= 360) {
+        return 90;
+    } else if (selisihMenit > 30) {
+        return 85;
+    } else {
+        return 80;
+    }
+}
+
+void kumpulkanTugas(int indexUser) {
+    char kodeCari[20];
+    int ditemukan = 0;
+
+    printf("\n===== KUMPULKAN TUGAS =====\n");
+    printf("Masukkan kode tugas: ");
+    scanf("%19s", kodeCari);
+
+    for (int i = 0; i < jumlahTugas; i++) {
+
+        // Periksa kode tugas dan pemilik tugas
+        if (
+            strcmp(tugas[i].kodeTugas, kodeCari) == 0 &&
+            strcmp(
+                tugas[i].noIdentitasMember,
+                users[indexUser].noIdentitas
+            ) == 0
+        ) {
+            ditemukan = 1;
+
+            // Periksa apakah tugas sudah dikumpulkan
+            if (pengumpulan[i].status == 1) {
+                printf("\nTugas ini sudah pernah dikumpulkan!\n");
+                return;
+            }
+
+            printf("Nama tugas: %s\n", tugas[i].namaTugas);
+
+            printf("Masukkan nama file atau link hasil tugas: ");
+            scanf(" %254[^\n]", pengumpulan[i].hasilPengumpulan);
+
+            // Catat waktu pengumpulan
+            time(&pengumpulan[i].waktuPengumpulan);
+
+            // Hitung poin
+            pengumpulan[i].poin = hitungPoin(
+                pengumpulan[i].waktuPengumpulan,
+                tugas[i].tenggatTugas
+            );
+
+            // Ubah status menjadi sudah dikumpulkan
+            pengumpulan[i].status = 1;
+
+            printf("\nPengumpulan berhasil!\n");
+            printf("Waktu pengumpulan: %s",
+                ctime(&pengumpulan[i].waktuPengumpulan));
+
+            printf("Poin yang diperoleh: %d\n",
+                pengumpulan[i].poin);
+
+            break;
+        }
+    }
+
+    if (ditemukan == 0) {
+        printf("\nTugas tidak ditemukan atau bukan milik Anda.\n");
+    }
+}
+
+void lihatPenilaianMember(int indexUser) {
+    int totalPoin = 0;
+    int jumlahSudahDikumpulkan = 0;
+    int jumlahBelumDikumpulkan = 0;
+    int ditemukan = 0;
+
+    printf("\n===== PENILAIAN SAYA =====\n");
+
+    for (int i = 0; i < jumlahTugas; i++) {
+
+        // Periksa apakah tugas milik member yang sedang login
+        if (strcmp(
+            tugas[i].noIdentitasMember,
+            users[indexUser].noIdentitas
+        ) == 0) {
+
+            ditemukan = 1;
+
+            printf("\nKode Tugas : %s\n", tugas[i].kodeTugas);
+            printf("Nama Tugas : %s\n", tugas[i].namaTugas);
+
+            if (pengumpulan[i].status == 1) {
+                printf("Status     : Sudah Dikumpulkan\n");
+                printf("Waktu      : %s",
+                    ctime(&pengumpulan[i].waktuPengumpulan));
+                printf("Poin       : %d\n",
+                    pengumpulan[i].poin);
+
+                jumlahSudahDikumpulkan++;
+
+            } else {
+                printf("Status     : Belum Dikumpulkan\n");
+                printf("Poin       : 0\n");
+                jumlahBelumDikumpulkan++;
+            }
+
+            // Akumulasi poin
+            totalPoin += pengumpulan[i].poin;
+        }
+    }
+
+    if (ditemukan == 0) {
+        printf("Anda belum memiliki tugas.\n");
+        return;
+    }
+
+    printf("\n===== RINGKASAN PENILAIAN =====\n");
+
+    printf("Tugas sudah dikumpulkan : %d\n",
+        jumlahSudahDikumpulkan);
+
+    printf("Tugas belum dikumpulkan : %d\n",
+        jumlahBelumDikumpulkan);
+
+    printf("Total poin              : %d\n",
+        totalPoin);
+}
+
+void menuMember(int indexUser) {
+    int pilihan;
+
+    do {
+        printf("\n===== MENU MEMBER =====\n");
+        printf("1. Lihat Tugas\n");
+        printf("2. Cari Tugas\n");
+        printf("3. Kumpulkan Tugas\n");
+        printf("4. Lihat Penilaian\n");
+        printf("5. Logout\n");
+        printf("Pilih menu: ");
+        scanf("%d", &pilihan);
+
+        switch (pilihan)
+        {
+        case  1:
+            lihatTugasMember(indexUser);
+            break;
+        case  2:
+            cariTugasMember(indexUser);
+            break;
+        case  3:
+            kumpulkanTugasMember(indexUser);
+            break;
+        case 4:
+            lihatPenilaianMember(indexUser);
+            break;
+        case 5:
+            printf("Berhasil logout.\n");
+            break;
+        default:
+            printf("Pilihan tidak valid!\n");
+            break;
+        }
+    } while (pilihan != 5);
+}
+
+void login() {
+    char noIdentitas[20];
+    char password[50];
+
+    int indexUser;
+
+    printf("\n===== LOGIN =====\n");
+
+    printf("No Identitas : ");
+    scanf("%19s", noIdentitas);
+
+    printf("Password     : ");
+    scanf("%49s", password);
+
+    indexUser = cariUser(noIdentitas);
+
+    if (indexUser == -1) {
+        printf("\nIdentitas tidak ditemukan!\n");
+    } else if (strcmp(users[indexUser].password, password) != 0) {
+        printf("\nPassword salah!\n");
+    } else if (strcmp(users[indexUser].role, "admin") == 0) {
+        printf("\nSelamat datang, Admin!\n");
+        menuAdmin();
+
+    } else if (strcmp(users[indexUser].role, "member") == 0) {
+        printf("\nSelamat datang, %s!\n", users[indexUser].namaLengkap);
+        menuMember(indexUser);
+    } else {
+        printf("\nRole tidak dikenali!\n");
+    }
+}
+
+// ==========================================
+// 8. MAIN PROGRAM
+// ==========================================
+
+int main() {
+
+    inisialisasiAdmin();
+
+    int pilihan;
+
+    do {
+
+        printf("\n================================\n");
+        printf(" TEAMWORK PROJECT ASSESSMENT\n");
+        printf("================================\n");
+
+        printf("1. Login\n");
+        printf("2. Keluar\n");
+
+        printf("Pilih menu: ");
+        scanf("%d", &pilihan);
+
+        if (pilihan == 1) {
+
+            login();
+
+        } else if (pilihan == 2) {
+
+            printf("\nTerima kasih!\n");
+
+        } else {
+
+            printf("\nPilihan tidak tersedia!\n");
+
+        }
+
+    } while (pilihan != 2);
+
+    return 0;
+}

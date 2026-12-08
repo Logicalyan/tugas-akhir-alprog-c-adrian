@@ -2,7 +2,8 @@
 
 ## Rancangan Pseudocode
 
-Algoritma Penambahan Data Mahasiswa/Siswa
+### Algoritma Penambahan Data Mahasiswa/Siswa
+``` bash 
 BEGIN
     INPUT NoIdentitas
     WHILE panjang(NoIdentitas) != 7 DO
@@ -29,8 +30,10 @@ BEGIN
 
     SIMPAN(NoIdentitas, Nama, Password, Role)
 END
+```
 
-Algoritma Penambahan Data Tugas
+### Algoritma Penambahan Data Tugas
+``` bash
 BEGIN
     OUTPUT "Masukkan Nama Tugas (wajib diisi!):"
     INPUT NamaTugas
@@ -59,8 +62,10 @@ BEGIN
         INPUT DeadlineTugas
     ENDWHILE
 END
+```
 
-Algoritma Autentikasi Login
+### Algoritma Autentikasi Login
+```bash
 BEGIN LOGIN
     SET statusLogin = FALSE
 
@@ -97,3 +102,7 @@ BEGIN LOGIN
         OUTPUT "Selamat datang, ", Nama
     ENDIF
 END
+```
+
+### Algoritma Function Cari Pengguna
+ 
