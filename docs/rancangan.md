@@ -51,7 +51,7 @@
 
 ## Struktur Data (`Structs`)
 
-Program **Teamwork Project (`teamwork.c`)** menggunakan tiga struktur data (`struct`) utama yang saling berelasi untuk mengelola akun pengguna, daftar tugas, hingga riwayat pengumpulan dan penilaian.
+Program **SI-ADIL (`final.c`)** menggunakan tiga struktur data (`struct`) utama yang saling berelasi untuk mengelola akun pengguna, daftar tugas, hingga riwayat pengumpulan dan penilaian.
 
 ---
 
