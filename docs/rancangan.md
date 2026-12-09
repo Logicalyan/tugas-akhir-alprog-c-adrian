@@ -1,4 +1,4 @@
-## Rancangan Program
+# Rancangan Program
 
 ## Rancangan Flowchart
 ### Flowchart Utama & Login
@@ -136,6 +136,181 @@ struct Pengumpulan {
 ### Relasi Antar Struktur Data
 * **`User` $\rightarrow$ `Tugas` (One-to-Many):** Dihubungkan melalui `noIdentitas` $\leftrightarrow$ `noIdentitasMember`. Satu Member dapat diberikan banyak tugas oleh Admin.
 * **`Tugas` $\rightarrow$ `Pengumpulan` (One-to-One):** Dihubungkan melalui `kodeTugas` dan `noIdentitasMember`. Setiap tugas memiliki satu catatan status pengumpulan dan perolehan poin.
+
+## Prototipe Fungsi (`Function Prototypes`)
+
+Program **Teamwork Project (`teamwork.c`)** terdiri dari **47 prototipe fungsi** yang diorganisasikan ke dalam 8 modul fungsional untuk memisahkan tanggung jawab validasi input, manajemen akun, pengelolaan tugas, statistik, hingga antarmuka pengguna.
+
+---
+
+### 1. Modul Utilitas & Validasi (`utils`)
+Menangani pembacaan input aman, pembersihan *buffer*, manipulasi string, konversi tanggal/waktu, serta validasi format pengumpulan.
+
+```c
+void bersihkanBuffer(void);
+int inputAngka(void);
+void inputString(char teks[], int ukuran);
+bool inputStringWajib(char pesan[], char teks[], int ukuran);
+void tampilkanInfoBatal(void);
+const char *teksStatus(int status);
+void keHurufKecil(char sumber[], char hasil[], int ukuran);
+bool mengandung(char teks[], char kataKunci[]);
+bool validasiNoIdentitas(char noIdentitas[]);
+bool inputNoIdentitas(char pesan[], char teks[], int ukuran);
+time_t buatDeadline(int hari, int bulan, int tahun, int jam, int menit);
+bool inputDeadline(time_t *hasil);
+void tampilkanDurasi(double durasi);
+bool ambilEkstensi(const char namaFile[], char ekstensiOut[], int ukuranOut);
+bool cekFormatSesuai(const char input[], const char formatTugas[]);
+```
+
+| Nama Fungsi | Return | Keterangan |
+| :--- | :--- | :--- |
+| `bersihkanBuffer` | `void` | Membersihkan sisa karakter pada *input stream* (`stdin`). |
+| `inputAngka` | `int` | Membaca input numerik dan menolak karakter non-angka. |
+| `inputString` | `void` | Membaca input teks dengan batas ukuran *buffer* yang aman. |
+| `inputStringWajib` | `bool` | Memastikan input teks tidak kosong dan mendeteksi perintah batal (`0`). |
+| `tampilkanInfoBatal` | `void` | Menampilkan pesan pembatalan proses kepada pengguna. |
+| `teksStatus` | `const char*` | Mengonversi kode status integer (`0`/`1`) menjadi label teks. |
+| `keHurufKecil` | `void` | Mengubah string ke huruf kecil (*lowercase*) untuk pencarian *case-insensitive*. |
+| `mengandung` | `bool` | Mengecek apakah suatu string mengandung kata kunci tertentu. |
+| `validasiNoIdentitas` | `bool` | Memvalidasi format nomor identitas (angka sepanjang 4–10 digit). |
+| `inputNoIdentitas` | `bool` | Menangani alur input nomor identitas beserta validasi dan opsi batal. |
+| `buatDeadline` | `time_t` | Mengonversi komponen tanggal dan jam menjadi nilai *timestamp* (`time_t`). |
+| `inputDeadline` | `bool` | Memvalidasi input tenggat waktu agar sesuai kalender dan bukan masa lalu. |
+| `tampilkanDurasi` | `void` | Menampilkan selisih waktu/keterlambatan dalam format yang mudah dibaca. |
+| `ambilEkstensi` | `bool` | Mengekstrak ekstensi terakhir dari nama file yang diinputkan. |
+| `cekFormatSesuai` | `bool` | Memverifikasi kesesuaian ekstensi file atau awalan URL dengan syarat tugas. |
+
+---
+
+### 2. Modul Manajemen Pengguna (`user`)
+Mengelola inisialisasi akun Admin, pencarian akun, pengecekan duplikasi identitas, serta pendaftaran dan pemilihan Member.
+
+```c
+void inisialisasiAdmin(void);
+int cariUser(char noIdentitas[]);
+bool cekIdentitas(char noIdentitas[]);
+bool isMember(int indexUser);
+void tampilkanMember(void);
+void tambahMember(void);
+int pilihMember(void);
+```
+
+| Nama Fungsi | Return | Keterangan |
+| :--- | :--- | :--- |
+| `inisialisasiAdmin` | `void` | Membuat akun default Administrator saat program pertama kali dijalankan. |
+| `cariUser` | `int` | Mencari indeks pengguna di dalam array berdasarkan `noIdentitas`. |
+| `cekIdentitas` | `bool` | Mengecek apakah nomor identitas sudah terdaftar sebelumnya. |
+| `isMember` | `bool` | Memeriksa apakah pengguna pada indeks tertentu memiliki peran `Member`. |
+| `tampilkanMember` | `void` | Menampilkan daftar seluruh pengguna dengan peran `Member`. |
+| `tambahMember` | `void` | Menangani alur registrasi akun Member baru oleh Admin. |
+| `pilihMember` | `int` | Menampilkan daftar Member dan mengembalikan indeks Member yang dipilih Admin. |
+
+---
+
+### 3. Modul Manajemen Tugas (`tugas`)
+Menangani pembuatan tugas baru, pemilihan format file, penampilan detail tugas, pencarian, hingga pengurutan daftar tugas oleh Admin.
+
+```c
+bool pilihFormatTugas(char formatOut[], int ukuran);
+void tambahTugas(void);
+void tampilkanDetailTugas(int index);
+void tampilkanSemuaTugas(void);
+void cariTugasAdmin(void);
+void urutkanTugas(bool ascending);
+void menuUrutkanTugas(void);
+```
+
+| Nama Fungsi | Return | Keterangan |
+| :--- | :--- | :--- |
+| `pilihFormatTugas` | `bool` | Menampilkan opsi 9 format tugas (`PDF`, `DOC/DOCX`, `LINK/URL`, dll.) dan menyimpan pilihan. |
+| `tambahTugas` | `void` | Menangani alur pembuatan tugas baru dan penetapannya ke Member tertentu. |
+| `tampilkanDetailTugas` | `void` | Menampilkan informasi lengkap satu tugas beserta status dan hasil pengumpulannya. |
+| `tampilkanSemuaTugas` | `void` | Menampilkan seluruh tugas yang tersimpan di dalam sistem. |
+| `cariTugasAdmin` | `void` | Mencari tugas berdasarkan kode tugas, nama tugas, atau nomor identitas Member. |
+| `urutkanTugas` | `void` | Mengurutkan array tugas dan pengumpulan secara *ascending* atau *descending*. |
+| `menuUrutkanTugas` | `void` | Menampilkan sub-menu pilihan kriteria pengurutan tugas kepada Admin. |
+
+---
+
+### 4. Modul Statistik & Mini Dashboard (`statistik`)
+Menghitung metrik agregat dan mengevaluasi peringkat performa Member untuk ditampilkan pada fitur Mini Dashboard.
+
+```c
+int hitungJumlahMember(void);
+int hitungTugasMember(char noIdentitas[]);
+int hitungPengumpulanMember(char noIdentitas[]);
+int hitungPoinMember(char noIdentitas[]);
+int cariMemberTugasTerbanyak(void);
+int cariMemberPengumpulanTerbanyak(void);
+int cariMemberPoinTertinggi(void);
+double hitungDurasiTugas(int indexTugas);
+int cariTugasTercepat(void);
+int cariTugasTerlama(void);
+void miniDashboard(void);
+```
+
+| Nama Fungsi | Return | Keterangan |
+| :--- | :--- | :--- |
+| `hitungJumlahMember` | `int` | Menghitung total pengguna yang berperan sebagai `Member`. |
+| `hitungTugasMember` | `int` | Menghitung jumlah tugas yang diberikan kepada Member tertentu. |
+| `hitungPengumpulanMember` | `int` | Menghitung jumlah tugas yang telah dikumpulkan oleh Member tertentu. |
+| `hitungPoinMember` | `int` | Menjumlahkan total poin yang diperoleh seorang Member. |
+| `cariMemberTugasTerbanyak` | `int` | Mencari indeks Member dengan beban tugas terbanyak. |
+| `cariMemberPengumpulanTerbanyak` | `int` | Mencari indeks Member dengan jumlah tugas terkumpul terbanyak. |
+| `cariMemberPoinTertinggi` | `int` | Mencari indeks Member dengan akumulasi poin tertinggi. |
+| `hitungDurasiTugas` | `double` | Menghitung selisih waktu (detik) dari tugas dibuat hingga dikumpulkan. |
+| `cariTugasTercepat` | `int` | Mencari indeks tugas dengan durasi penyelesaian paling cepat. |
+| `cariTugasTerlama` | `int` | Mencari indeks tugas dengan durasi penyelesaian paling lama. |
+| `miniDashboard` | `void` | Menampilkan ringkasan statistik program dan peringkat peraih rekor. |
+
+---
+
+### 5. Modul Fitur Member (`member`)
+Mengelola seluruh interaksi dan kalkulasi penilaian pada sisi pengguna **Member**.
+
+```c
+void lihatTugasMember(int indexUser);
+void cariTugasMember(int indexUser);
+int hitungPoin(time_t waktuMulai, time_t waktuPengumpulan, time_t deadline);
+void kumpulkanTugas(int indexUser);
+void lihatPenilaianMember(int indexUser);
+void menuMember(int indexUser);
+```
+
+| Nama Fungsi | Return | Keterangan |
+| :--- | :--- | :--- |
+| `lihatTugasMember` | `void` | Menampilkan seluruh tugas yang ditugaskan khusus kepada Member yang login. |
+| `cariTugasMember` | `void` | Mencari tugas milik Member yang login berdasarkan kode atau nama tugas. |
+| `hitungPoin` | `int` | Menghitung skor tugas berdasarkan rasio sisa waktu atau penalti keterlambatan. |
+| `kumpulkanTugas` | `void` | Menangani pemilihan tugas, validasi format jawaban, dan pencatatan waktu kumpul. |
+| `lihatPenilaianMember` | `void` | Menampilkan riwayat status pengumpulan, poin per tugas, dan total poin Member. |
+| `menuMember` | `void` | Menampilkan menu navigasi utama dan menangani percabangan fitur untuk Member. |
+
+---
+
+### 6. Modul Autentikasi (`auth`)
+```c
+void login(void);
+```
+* **`login` (`void`):** Menangani proses verifikasi nomor identitas dan kata sandi, lalu mengarahkan pengguna ke `menuAdmin()` atau `menuMember()`.
+
+---
+
+### 7. Modul Navigasi Admin (`admin`)
+```c
+void menuAdmin(void);
+```
+* **`menuAdmin` (`void`):** Menampilkan menu navigasi utama dan menangani percabangan seluruh fitur pengelolaan untuk Admin.
+
+---
+
+### 8. Modul Data Awal (`data_dummy`)
+```c
+void isiDataDummy(void);
+```
+* **`isiDataDummy` (`void`):** Mengisi data awal sampel (*dummy*) untuk Member, Tugas, dan Pengumpulan saat program dijalankan.
 
 ## Rancangan Pseudocode
 
