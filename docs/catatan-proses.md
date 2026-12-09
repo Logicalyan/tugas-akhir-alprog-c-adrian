@@ -1,6 +1,6 @@
 ## Catatan Proses Pengembangan (`Process Log`)
 
-Dokumentasi ini merangkum seluruh perjalanan pengerjaan proyek **Teamwork Project (`teamwork.c`)** dari tanggal **28 November 2026** hingga **9 Desember 2026**, yang dibagi ke dalam **3 tahap pengembangan utama** sesuai panduan pengerjaan proyek.
+Dokumentasi ini merangkum seluruh perjalanan pengerjaan proyek **SI-ADIL (`final.c`)** dari tanggal **28 November 2026** hingga **9 Desember 2026**, yang dibagi ke dalam **3 tahap pengembangan utama** sesuai panduan pengerjaan proyek.
 
 ---
 
@@ -39,13 +39,10 @@ Tahap ini berfokus pada perancangan arsitektur program dan pembangunan kode seca
 ### Tahap 3 — Hasil Akhir (8 – 9 Desember 2026)
 Tahap penyelesaian proyek mencakup finalisasi kode program, pengujian menyeluruh, serta penyusunan seluruh kelengkapan dokumentasi:
 
-1. **Kode Final (`teamwork.c`):**
+1. **Kode Final (`/src/final/final.c`):**
    * Menyempurnakan seluruh alur kode sehingga bebas dari peringatan kompilasi, menyeragamkan opsi pembatalan (`0`) di setiap isian, dan memastikan seluruh fitur Admin maupun Member berjalan stabil.
-2. **Pengujian (`testcase_teamwork.xlsx` — 8–9 Desember 2026):**
-   * Menyusun dan menjalankan **143 skenario pengujian** yang terdiri dari **97 *test case* antarmuka menu**, **44 *test case* unit fungsi** (`hitungPoin` dan `cekFormatSesuai`), serta **2 *test case* manual** keterlambatan waktu nyata (`KM-15` dan `KM-16`).
-   * Sebanyak **141 *test case* otomatis dinyatakan Lolos**, sementara 1 kasus ekstrem input `EOF` (`KT-01`) dicatat sebagai temuan evaluasi.
+2. **Pengujian (`/docs/pengujian.md` — 8–9 Desember 2026):**
 3. **Dokumentasi Laporan, README, Catatan Proses & Pernyataan Bantuan (9 Desember 2026):**
    * Menyusun berkas `README.md` (panduan kompilasi, cara menjalankan program, akun default, dan struktur proyek), laporan lengkap beserta 16 gambar diagram flowchart (`docs/img/`), catatan proses pengembangan, serta pernyataan bantuan.
 4. **Tautan Video Demonstrasi (9 Desember 2026):**
    * Merekam dan mengunggah video demonstrasi yang memperlihatkan eksekusi program secara langsung mulai dari proses login, registrasi member, pembuatan dan pengurutan tugas, pemantauan *Mini Dashboard*, hingga pengumpulan tugas dan perhitungan poin Member.
-   * **Tautan Video:** `[Masukkan tautan YouTube / Google Drive video demonstrasi Anda di sini]`
