@@ -12,18 +12,18 @@
 #define FILEDB_PENUGASAN "../data/penugasan.txt"
 #define FILEDB_PENGUMPULAN     "../data/pengumpulan.txt"
 #define FILEDB_PENGUMPULAN_TMP "../data/pengumpulan.tmp"
-#define FOLDER_UPLOAD          "../data/upload/"       // Pelajar menaruh file di sini
-#define FOLDER_PENGUMPULAN     "../data/pengumpulan/"  // Salinan file yang sudah dikumpulkan
+#define FOLDER_UPLOAD          "../data/upload/"       
+#define FOLDER_PENGUMPULAN     "../data/pengumpulan/"  
 #define FORMAT_BACA  "%d|%d|%49[^|]|%49[^|]|%19[^\n]"
 #define FORMAT_TULIS "%d|%d|%s|%s|%s\n"
 
 // Aturan validasi
-#define DIGIT_NOID    7      // Panjang No Identitas (maks 9 agar muat di int)
+#define DIGIT_NOID    7      
 #define MIN_NAMA      3
 #define MAX_NAMA      30
 #define MIN_PASSWORD  8
 #define MAX_PASSWORD  49
-#define ADMIN_NOID    1000001  // No Identitas akun admin bawaan (seeder)
+#define ADMIN_NOID    1000001  
 
 #define BUF_INPUT     128
 #define BUF_BARIS     256
@@ -154,8 +154,8 @@ void inputStringValid(const char *pesan, char hasil[], int minPanjang, int maxPa
 
         if (adaTerlarang) {
             printf(bolehSpasi
-                   ? "Salah! Tidak boleh mengandung karakter '|' atau tab.\n\n"
-                   : "Salah! Tidak boleh mengandung spasi atau karakter '|'.\n\n");
+                ? "Salah! Tidak boleh mengandung karakter '|' atau tab.\n\n"
+                : "Salah! Tidak boleh mengandung spasi atau karakter '|'.\n\n");
             continue;
         }
 
